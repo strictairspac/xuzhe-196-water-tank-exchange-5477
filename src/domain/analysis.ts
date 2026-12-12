@@ -1,5 +1,6 @@
 import type { Finding, Item, Mark, Parameters, Result } from '../core/types'
 import { numberLabel as format } from '../core/workspace'
+import { planWater } from './water'
 
 export function evaluate(items: Item[], parameters: Parameters): Result {
   const initial = Number(parameters.initial)
@@ -37,6 +38,7 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
       detail: `${firstText}。${passed ? '末轮仍满足上限。' : '末轮超过上限，请安排补做。'}` })
   }
   const complete = tanks.size - incomplete
+  const water = planWater(items, initial, target)
   return {
     headline: !complete ? '等待完整抽补回合' : below < complete ? '有水箱尚未到目标' : incomplete ? '完整回合均达标，仍待补录' : '所选水箱末轮均达标',
     summary: `从 ${format(initial)} mg/L 开始重放。目标上限 ${format(target)} mg/L，以末轮浓度为通过依据。`,
@@ -45,5 +47,6 @@ export function evaluate(items: Item[], parameters: Parameters): Result {
       { label: '记录需补查', value: String(incomplete), detail: '回合缺号或重复的水箱组' },
     ], findings,
     plot: { title: '抽补后的示踪色浓度', unit: 'mg/L', marks, variant: 'bars' },
+    water,
   }
 }
